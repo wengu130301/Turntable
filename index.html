@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#FFC8DD">
+<title>马卡龙幸运转盘</title>
+<style>
+/* ==================== 1. 主题变量与基础重置 ==================== */
+:root {
+  --pink: #FFB3BA;
+  --peach: #FFDFBA;
+  --yellow: #FFFFBA;
+  --mint: #BAFFC9;
+  --blue: #BAE1FF;
+  --purple: #E0BBE4;
+  --rose: #FFC8DD;
+  --sky: #BDE0FE;
+  --lavender: #CDB4DB;
+  --azure: #A2D2FF;
+  --palette: #FFB3BA, #FFDFBA, #FFFFBA, #BAFFC9, #BAE1FF, #E0BBE4, #FFC8DD, #BDE0FE, #CDB4DB, #A2D2FF;
+  --ink: #554b63;
+  --muted: #8d819b;
+  --white: rgba(255, 255, 255, .82);
+  --radius-sm: 16px;
+  --radius-md: 20px;
+  --radius-lg: 24px;
+  --ease: cubic-bezier(.22, 1, .36, 1);
+  --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
+  --shadow-pink: 0 12px 32px rgba(255, 179, 186, .28);
+  --shadow-purple: 0 12px 32px rgba(205, 180, 219, .28);
+  --shadow-blue: 0 12px 32px rgba(186, 225, 255, .3);
+}
+* { box-sizing: border-box; }
+html { min-width: 320px; background: #fff5f8; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100svh;
+  color: var(--ink);
+  font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-weight: 500;
+  overflow-x: hidden;
+  background:
+    radial-gradient(circle at 12% 18%, rgba(255, 200, 221, .75), transparent 38%),
+    radial-gradient(circle at 86% 14%, rgba(186, 225, 255, .72), transparent 40%),
+    radial-gradient(circle at 76% 86%, rgba(205, 180, 219, .55), transparent 40%),
+    radial-gradient(circle at 18% 88%, rgba(186, 255, 201, .65), transparent 40%),
+    linear-gradient(135deg, #fff9f2, #f6f3ff 55%, #f1fbff);
+  background-size: 130% 130%;
+  animation: ambientHue 24s ease-in-out infinite;
+}
+button, input { font: inherit; }
+button { -webkit-tap-highlight-color: transparent; }
+button:focus-visible, input:focus-visible { outline: 3px solid rgba(162, 210, 255, .9); outline-offset: 3px; }
+@keyframes ambientHue {
+  0%, 100% { background-position: 0% 0%; filter: hue-rotate(0deg); }
+  50% { background-position: 100% 100%; filter: hue-rotate(18deg); }
+}
+
+/* ==================== 2. 流体背景光斑 ==================== */
+.background { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+.fluid {
+  position: absolute;
+  inset: -12%;
+  filter: url(#goo) blur(8px) contrast(18);
+  opacity: .48;
+  animation: fluidDrift 28s var(--ease) infinite alternate;
+}
+.blob { position: absolute; border-radius: 44% 56% 62% 38% / 48% 42% 58% 52%; }
+.blob:nth-child(1) { width: max(34vw, 280px); height: max(34vw, 280px); left: 4%; top: 10%; background: var(--pink); animation: blobOne 19s var(--ease) infinite alternate; }
+.blob:nth-child(2) { width: max(30vw, 240px); height: max(30vw, 240px); right: 3%; top: 4%; background: var(--azure); animation: blobTwo 23s var(--ease) infinite alternate; }
+.blob:nth-child(3) { width: max(32vw, 260px); height: max(32vw, 260px); left: 30%; bottom: -8%; background: var(--lavender); animation: blobThree 21s var(--ease) infinite alternate; }
+.blob:nth-child(4) { width: max(22vw, 200px); height: max(22vw, 200px); right: 16%; bottom: 6%; background: var(--mint); animation: blobOne 17s var(--ease) infinite alternate-reverse; }
+@keyframes fluidDrift { from { transform: translate3d(-2%, -1%, 0) scale(1); } to { transform: translate3d(3%, 2%, 0) scale(1.08); } }
+@keyframes blobOne { to { border-radius: 62% 38% 42% 58% / 38% 60% 40% 62%; transform: translate(8vw, 5vh) rotate(24deg) scale(1.12); } }
+@keyframes blobTwo { to { border-radius: 38% 62% 58% 42% / 60% 38% 62% 40%; transform: translate(-7vw, 8vh) rotate(-20deg) scale(.9); } }
+@keyframes blobThree { to { border-radius: 56% 44% 36% 64% / 44% 56% 64% 36%; transform: translate(6vw, -7vh) rotate(18deg) scale(1.15); } }
+
+/* ==================== 3. 页面布局与标题 ==================== */
+.page { position: relative; z-index: 1; width: min(1160px, calc(100% - 40px)); margin: 0 auto; padding: 42px 0 56px; }
+.hero { text-align: center; margin-bottom: 32px; }
+.eyebrow { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 999px; background: rgba(255,255,255,.66); color: var(--muted); font-size: 13px; letter-spacing: .12em; box-shadow: 0 6px 20px rgba(205,180,219,.16); }
+.eyebrow::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--pink); box-shadow: 0 0 0 4px rgba(255,179,186,.2); }
+h1 { margin: 16px 0 8px; font-size: clamp(30px, 4.4vw, 48px); font-weight: 700; letter-spacing: .04em; background: linear-gradient(100deg, #e68b9e, #9b83c6 42%, #6ea9d6); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.subtitle { margin: 0; color: var(--muted); font-size: 15px; }
+.layout { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(320px, .85fr); gap: 32px; align-items: center; }
+.card { border: 1px solid rgba(255,255,255,.85); border-radius: var(--radius-lg); background: var(--white); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); box-shadow: var(--shadow-purple); transition: border-radius .55s var(--ease), transform .55s var(--ease), box-shadow .55s var(--ease); }
+.card:hover { border-radius: 30px; transform: translateY(-3px); box-shadow: 0 18px 42px rgba(205,180,219,.34); }
+
+/* ==================== 4. 转盘与指针 ==================== */
+.wheel-card { padding: 30px; text-align: center; }
+.wheel-stage { position: relative; width: min(80vw, 520px, 100%); aspect-ratio: 1; margin: 0 auto; isolation: isolate; }
+.wheel-halo { position: absolute; inset: 2.5%; border-radius: 50%; background: conic-gradient(from 30deg, var(--pink), var(--peach), var(--yellow), var(--mint), var(--blue), var(--purple), var(--pink)); filter: blur(18px); opacity: .48; animation: haloBreathe 5s var(--ease) infinite; z-index: -1; }
+@keyframes haloBreathe { 50% { transform: scale(1.055); opacity: .68; } }
+.decor-ring { position: absolute; inset: 0; border-radius: 50%; padding: 12px; background: linear-gradient(145deg, rgba(255,255,255,.96), rgba(255,255,255,.58)); box-shadow: 0 18px 45px rgba(186,225,255,.4), inset 0 0 0 1px rgba(255,255,255,.9); }
+.decor-ring::before { content: ""; position: absolute; inset: 5px; border-radius: 50%; border: 2px dashed rgba(205,180,219,.48); }
+.wheel-disc { position: absolute; inset: 15px; border-radius: 50%; will-change: transform; transform: rotate(0deg); }
+#wheel { display: block; width: 100%; height: 100%; border-radius: 50%; }
+.pointer-wrap { position: absolute; z-index: 4; top: -9px; left: 50%; width: 54px; height: 76px; margin-left: -27px; transform-origin: 50% 10px; animation: pointerIdle 2.8s var(--ease) infinite; filter: drop-shadow(0 6px 6px rgba(224,187,228,.5)); }
+.pointer { display: block; width: 100%; height: 100%; }
+@keyframes pointerIdle { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+.start-button { position: absolute; z-index: 3; left: 50%; top: 50%; width: 112px; height: 112px; transform: translate(-50%, -50%); border: 6px solid rgba(255,255,255,.9); border-radius: 50%; color: #76566d; font-size: 25px; font-weight: 700; letter-spacing: .1em; cursor: pointer; background: linear-gradient(145deg, #fff, #ffe1eb); background-size: 180% 180%; box-shadow: 0 0 0 8px rgba(255,255,255,.26), 0 10px 28px rgba(255,179,186,.5); transition: border-radius .5s var(--ease), transform .5s var(--ease-spring), box-shadow .5s var(--ease), background-position .8s var(--ease); animation: startBreathe 2.6s var(--ease) infinite; }
+.start-button:hover:not(:disabled) { border-radius: 42% 58% 48% 52% / 50% 44% 56% 50%; transform: translate(-50%, -50%) scale(1.08) rotate(-3deg); background-position: 100% 50%; box-shadow: 0 0 0 12px rgba(255,255,255,.3), 0 14px 34px rgba(224,187,228,.65); }
+.start-button:active:not(:disabled) { transform: translate(-50%, -50%) scale(.96); }
+.start-button:disabled { cursor: not-allowed; color: #a99bab; }
+@keyframes startBreathe { 50% { box-shadow: 0 0 0 14px rgba(255,255,255,.12), 0 10px 36px rgba(255,179,186,.68); } }
+.wheel-status { min-height: 24px; margin: 20px 0 0; color: var(--muted); font-size: 14px; }
+.wheel-stage.is-launching { animation: wheelWobble .58s var(--ease); }
+.wheel-stage.is-landing { animation: wheelLanding .72s var(--ease-spring); }
+@keyframes wheelWobble { 0%,100% { transform: skew(0); } 18% { transform: skew(-1.6deg) scale(.985); } 38% { transform: skew(1.3deg); } 58% { transform: skew(-.7deg); } 78% { transform: skew(.35deg); } }
+@keyframes wheelLanding { 0% { transform: scale(1); } 32% { transform: scale(.972) rotate(-.7deg); } 65% { transform: scale(1.018) rotate(.35deg); } 100% { transform: scale(1); } }
+
+/* ==================== 5. 奖项设置面板 ==================== */
+.settings-card { padding: 26px; }
+.panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+h2 { margin: 0; font-size: 20px; font-weight: 700; }
+.count-badge { flex: none; padding: 6px 12px; border-radius: var(--radius-sm); background: rgba(186,225,255,.45); color: #6b89a4; font-size: 13px; }
+.panel-desc { margin: 0 0 20px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+.prize-list { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; perspective: 900px; }
+.prize-item { display: flex; align-items: center; gap: 8px; min-width: 0; transform-origin: center; backface-visibility: hidden; }
+.prize-item.is-entering { animation: itemSlideFlip .52s var(--ease-spring) both; }
+.prize-item.is-leaving { animation: itemFlipOut .26s var(--ease) both; pointer-events: none; }
+@keyframes itemSlideFlip { from { opacity: 0; transform: translateX(36px) rotateY(-65deg) rotateX(8deg); } to { opacity: 1; transform: translateX(0) rotateY(0) rotateX(0); } }
+@keyframes itemFlipOut { to { opacity: 0; transform: translateX(24px) rotateY(75deg) scale(.92); } }
+.prize-index { flex: none; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 10px; background: rgba(255,255,255,.75); color: var(--muted); font-size: 12px; }
+.prize-input { min-width: 0; width: 100%; height: 46px; padding: 0 14px; border: 2px solid rgba(255,255,255,.9); border-radius: var(--radius-sm); background: rgba(255,255,255,.68); color: var(--ink); font-weight: 600; box-shadow: 0 5px 16px rgba(205,180,219,.12); transition: border-radius .4s var(--ease), transform .4s var(--ease), box-shadow .4s var(--ease), background .4s var(--ease); }
+.prize-input:hover:not(:disabled) { border-radius: 20px 16px 20px 16px; background: rgba(255,255,255,.9); }
+.prize-input:focus { border-radius: 18px 22px 18px 22px; transform: skewX(-1.2deg) translateY(-1px); background: #fff; box-shadow: 0 7px 20px rgba(186,225,255,.35); }
+.prize-input:disabled { opacity: .58; cursor: not-allowed; }
+.delete-button { flex: none; width: 38px; height: 38px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 14px; color: #a47d8b; background: rgba(255,200,221,.36); cursor: pointer; transition: border-radius .4s var(--ease), transform .4s var(--ease-spring), background .3s var(--ease); }
+.delete-button:hover:not(:disabled) { border-radius: 18px 12px 18px 12px; transform: rotate(8deg) scale(1.08); background: rgba(255,179,186,.6); }
+.delete-button:disabled { opacity: .38; cursor: not-allowed; }
+.panel-actions { display: flex; gap: 10px; margin-top: 18px; }
+.action-button { flex: 1; min-height: 46px; padding: 10px 12px; border: 0; border-radius: var(--radius-sm); cursor: pointer; font-weight: 700; transition: border-radius .45s var(--ease), transform .45s var(--ease-spring), box-shadow .45s var(--ease); }
+.action-button:hover:not(:disabled) { border-radius: 22px 16px 22px 16px; transform: translateY(-2px) scale(1.015); }
+.action-button:active:not(:disabled) { transform: scale(.97); }
+.action-button:disabled { opacity: .45; cursor: not-allowed; }
+.add-button { background: linear-gradient(120deg, #dff5ff, #e8e0ff); color: #6f6597; box-shadow: var(--shadow-blue); }
+.reset-button { flex: .8; background: rgba(255,223,186,.62); color: #97775f; box-shadow: 0 8px 22px rgba(255,223,186,.3); }
+.hint { min-height: 20px; margin: 12px 2px 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
+
+/* ==================== 6. 结果卡片与粒子画布 ==================== */
+.result-backdrop { position: fixed; inset: 0; z-index: 20; display: flex; align-items: flex-end; justify-content: center; padding: 28px 20px 36px; background: rgba(91,73,107,.13); backdrop-filter: blur(3px); opacity: 0; visibility: hidden; transition: opacity .4s var(--ease), visibility .4s; }
+.result-backdrop.is-open { opacity: 1; visibility: visible; }
+.result-card { position: relative; width: min(440px, 100%); padding: 34px 28px 30px; text-align: center; border: 1px solid rgba(255,255,255,.95); border-radius: 28px; background: rgba(255,255,255,.94); box-shadow: 0 24px 70px rgba(160,133,188,.3); transform: translateY(120%) scale(.94); opacity: 0; transition: transform .65s var(--ease-spring), opacity .45s var(--ease), border-radius .6s var(--ease); }
+.result-backdrop.is-open .result-card { transform: translateY(0) scale(1); opacity: 1; }
+.result-card:hover { border-radius: 36px 28px 36px 28px; }
+.result-icon { width: 64px; height: 64px; margin: 0 auto 14px; display: grid; place-items: center; border-radius: 22px; background: linear-gradient(145deg, var(--yellow), var(--pink)); font-size: 30px; box-shadow: 0 10px 24px rgba(255,179,186,.35); animation: resultPop .7s var(--ease-spring) both; }
+@keyframes resultPop { from { transform: rotate(-18deg) scale(.4); } to { transform: rotate(0) scale(1); } }
+.result-label { margin: 0 0 8px; color: var(--muted); font-size: 14px; }
+.result-prize { margin: 0; overflow-wrap: anywhere; font-size: clamp(24px, 6vw, 32px); font-weight: 700; color: #806492; }
+.result-note { margin: 12px 0 22px; color: var(--muted); font-size: 13px; }
+.close-result { width: 100%; border: 0; border-radius: var(--radius-sm); padding: 14px; color: #76566d; font-weight: 700; cursor: pointer; background: linear-gradient(120deg, #ffe1eb, #e5e5ff); box-shadow: var(--shadow-pink); transition: border-radius .4s var(--ease), transform .4s var(--ease-spring); }
+.close-result:hover { border-radius: 24px 16px 24px 16px; transform: translateY(-2px); }
+.result-close-x { position: absolute; top: 14px; right: 14px; width: 34px; height: 34px; border: 0; border-radius: 12px; background: rgba(224,187,228,.25); color: var(--muted); font-size: 20px; cursor: pointer; transition: transform .35s var(--ease), border-radius .35s var(--ease); }
+.result-close-x:hover { transform: rotate(90deg); border-radius: 50%; }
+#confetti { position: fixed; inset: 0; z-index: 30; width: 100%; height: 100%; pointer-events: none; }
+.toast { position: fixed; z-index: 40; left: 50%; bottom: 28px; max-width: calc(100% - 40px); padding: 12px 20px; border-radius: var(--radius-sm); background: rgba(255,255,255,.95); color: var(--ink); font-size: 14px; box-shadow: var(--shadow-purple); opacity: 0; transform: translate(-50%, 20px); pointer-events: none; transition: opacity .35s var(--ease), transform .35s var(--ease-spring); }
+.toast.is-visible { opacity: 1; transform: translate(-50%, 0); }
+
+/* ==================== 7. 响应式与减少动态效果 ==================== */
+@media (max-width: 767px) {
+  .page { width: min(100% - 28px, 560px); padding-top: 26px; }
+  .hero { margin-bottom: 22px; }
+  .layout { grid-template-columns: 1fr; gap: 20px; }
+  .wheel-card { padding: 22px 14px 20px; }
+  .wheel-stage { width: min(86vw, 460px); }
+  .start-button { width: clamp(88px, 24vw, 108px); height: clamp(88px, 24vw, 108px); font-size: clamp(20px, 5.6vw, 25px); }
+  .pointer-wrap { width: 46px; height: 66px; margin-left: -23px; }
+  .settings-card { padding: 22px 18px; }
+}
+@media (max-width: 380px) {
+  .panel-actions { flex-direction: column; }
+  .prize-index { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+  .fluid { opacity: .28; }
+  .result-card { transition: none; }
+}
+</style>
+</head>
+<body>
+<!-- SVG 高斯模糊 + 颜色矩阵：让背景色块像流体一样融合 -->
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+  <defs>
+    <filter id="goo" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="26" result="blur"/>
+      <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 24 -10" result="goo"/>
+      <feBlend in="SourceGraphic" in2="goo"/>
+    </filter>
+  </defs>
+</svg>
+<div class="background" aria-hidden="true">
+  <div class="fluid"><i class="blob"></i><i class="blob"></i><i class="blob"></i><i class="blob"></i></div>
+</div>
+
+<main class="page">
+  <header class="hero">
+    <span class="eyebrow">A LITTLE LUCK, A LOT OF JOY</span>
+    <h1>今天，好运会落在哪里？</h1>
+    <p class="subtitle">转动一份小小期待，把惊喜带回家</p>
+  </header>
+
+  <div class="layout">
+    <section class="card wheel-card" aria-label="幸运转盘">
+      <div class="wheel-stage" id="wheelStage">
+        <div class="wheel-halo" aria-hidden="true"></div>
+        <div class="decor-ring" aria-hidden="true"></div>
+        <div class="wheel-disc" id="wheelDisc"><canvas id="wheel" aria-label="奖项转盘"></canvas></div>
+        <div class="pointer-wrap" aria-hidden="true">
+          <svg class="pointer" viewBox="0 0 54 76" fill="none">
+            <path d="M27 69C21 57 7 37 7 23C7 11 16 4 27 4C38 4 47 11 47 23C47 37 33 57 27 69Z" fill="#fff" stroke="#fff" stroke-width="4"/>
+            <path d="M27 61C23 52 14 37 14 25C14 17 19 12 27 12C35 12 40 17 40 25C40 37 31 52 27 61Z" fill="#FFB3BA"/>
+            <circle cx="27" cy="25" r="6" fill="#fff" fill-opacity=".85"/>
+          </svg>
+        </div>
+        <button class="start-button" id="startButton" type="button">开始</button>
+      </div>
+      <p class="wheel-status" id="wheelStatus" aria-live="polite">准备好了吗？点击开始，让好运做决定</p>
+    </section>
+
+    <section class="card settings-card" aria-labelledby="settingsTitle">
+      <div class="panel-head">
+        <h2 id="settingsTitle">奖项设置</h2>
+        <span class="count-badge" id="countBadge">6 / 12</span>
+      </div>
+      <p class="panel-desc">输入即同步转盘，支持 2–12 个奖项。</p>
+      <ul class="prize-list" id="prizeList"></ul>
+      <div class="panel-actions">
+        <button class="action-button add-button" id="addButton" type="button">＋ 添加奖项</button>
+        <button class="action-button reset-button" id="resetButton" type="button">恢复默认</button>
+      </div>
+      <p class="hint" id="hint" aria-live="polite">小提示：指针停留的扇区就是本次结果。</p>
+    </section>
+  </div>
+</main>
+
+<div class="result-backdrop" id="resultBackdrop">
+  <section class="result-card" role="dialog" aria-modal="true" aria-labelledby="resultPrize" aria-describedby="resultNote">
+    <button class="result-close-x" id="closeX" type="button" aria-label="关闭结果">×</button>
+    <div class="result-icon" aria-hidden="true">🎁</div>
+    <p class="result-label">恭喜你，抽中了</p>
+    <h2 class="result-prize" id="resultPrize"></h2>
+    <p class="result-note" id="resultNote">好运已送达，记得把快乐分享给朋友。</p>
+    <button class="close-result" id="closeResult" type="button">收下好运，再玩一次</button>
+  </section>
+</div>
+<canvas id="confetti" aria-hidden="true"></canvas>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+'use strict';
+/* ==================== 1. 状态管理 ==================== */
+const DEFAULT_PRIZES = ['奶茶一杯', '幸运红包', '谢谢参与', '神秘礼物', '再来一次', '拥抱好运'];
+const MIN_PRIZES = 2;
+const MAX_PRIZES = 12;
+const TAU = Math.PI * 2;
+const START_ANGLE = -Math.PI / 2; // canvas 0° 在右侧，第一扇区从正上方开始
+const COLORS = ['#FFB3BA', '#FFDFBA', '#FFFFBA', '#BAFFC9', '#BAE1FF', '#E0BBE4', '#FFC8DD', '#BDE0FE', '#CDB4DB', '#A2D2FF'];
+const state = {
+  prizes: [...DEFAULT_PRIZES],
+  rotation: 0,
+  spinning: false,
+  animatingId: null,
+  toastTimer: null,
+  debounceTimer: null,
+  pendingRemovals: new Set()
+};
+const $ = (id) => document.getElementById(id);
+const canvas = $('wheel');
+const ctx = canvas.getContext('2d');
+const wheelDisc = $('wheelDisc');
+const wheelStage = $('wheelStage');
+const prizeList = $('prizeList');
+const startButton = $('startButton');
+
+/* ==================== 2. Canvas 高清绘制 ==================== */
+function resizeCanvas() {
+  const rect = canvas.getBoundingClientRect();
+  if (!rect.width) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 3);
+  canvas.width = Math.round(rect.width * dpr);
+  canvas.height = Math.round(rect.height * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  drawWheel(rect.width, rect.height);
+}
+
+function roundedRectPath(context, x, y, width, height, radius) {
+  const r = Math.min(radius, width / 2, height / 2);
+  context.beginPath();
+  context.moveTo(x + r, y);
+  context.arcTo(x + width, y, x + width, y + height, r);
+  context.arcTo(x + width, y + height, x, y + height, r);
+  context.arcTo(x, y + height, x, y, r);
+  context.arcTo(x, y, x + width, y, r);
+  context.closePath();
+}
+
+// 按像素宽度切分文字，保留完整字符，超长时省略
+function wrapText(context, text, maxWidth, maxLines) {
+  const chars = Array.from(text.trim() || '未命名奖项');
+  const lines = [];
+  let current = '';
+  for (const char of chars) {
+    const test = current + char;
+    if (context.measureText(test).width > maxWidth && current) {
+      lines.push(current);
+      current = char;
+      if (lines.length === maxLines - 1) break;
+    } else {
+      current = test;
+    }
+  }
+  const used = lines.join('').length + current.length;
+  if (used < chars.length) {
+    let last = current;
+    while (last && context.measureText(last + '…').width > maxWidth) last = last.slice(0, -1);
+    current = last + '…';
+  }
+  if (current) lines.push(current);
+  return lines.slice(0, maxLines);
+}
+
+function drawWheel(width = canvas.clientWidth, height = canvas.clientHeight, hueShift = 0) {
+  if (!width || !height) return;
+  const cx = width / 2;
+  const cy = height / 2;
+  const radius = Math.min(width, height) / 2;
+  const count = state.prizes.length;
+  const step = TAU / count;
+  ctx.clearRect(0, 0, width, height);
+  ctx.save();
+  ctx.translate(cx, cy);
+
+  state.prizes.forEach((prize, index) => {
+    const from = START_ANGLE + index * step;
+    const to = from + step;
+    // 相邻扇区使用不同色相，旋转时轻微流动
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.arc(0, 0, radius, from, to);
+    ctx.closePath();
+    ctx.fillStyle = COLORS[index % COLORS.length];
+    ctx.filter = hueShift ? `hue-rotate(${hueShift}deg) brightness(${1 + Math.sin(hueShift * Math.PI / 180) * .035})` : 'none';
+    ctx.fill();
+    ctx.filter = 'none';
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#ffffff';
+    ctx.stroke();
+
+    // 文字沿半径方向：旋转到扇区中心轴，再从内侧向外排布
+    const mid = from + step / 2;
+    ctx.save();
+    ctx.rotate(mid);
+    const fontSize = Math.max(11, Math.min(18, radius * .062, 150 / Math.max(count, 6)));
+    ctx.font = `700 ${fontSize}px system-ui, "PingFang SC", "Microsoft YaHei", sans-serif`;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    const outer = radius - Math.max(20, radius * .085);
+    const inner = radius * .32;
+    const maxWidth = outer - inner;
+    const lines = wrapText(ctx, prize, maxWidth, 2);
+    const lineHeight = fontSize * 1.28;
+    const totalHeight = lines.length * lineHeight;
+    lines.forEach((line, lineIndex) => {
+      const y = (lineIndex - (lines.length - 1) / 2) * lineHeight;
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = 'rgba(255,255,255,.72)';
+      ctx.strokeText(line, inner, y, maxWidth);
+      ctx.fillStyle = '#65566f';
+      ctx.fillText(line, inner, y, maxWidth);
+    });
+    ctx.restore();
+  });
+
+  // 中心底盘，让开始按钮与扇区自然衔接
+  ctx.beginPath();
+  ctx.arc(0, 0, radius * .255, 0, TAU);
+  ctx.fillStyle = 'rgba(255,255,255,.92)';
+  ctx.fill();
+  ctx.restore();
+}
+
+/* ==================== 3. 奖项列表与界面状态 ==================== */
+function updateControls() {
+  const count = state.prizes.length;
+  $('countBadge').textContent = `${count} / ${MAX_PRIZES}`;
+  $('addButton').disabled = state.spinning || count >= MAX_PRIZES || state.pendingRemovals.size > 0;
+  $('resetButton').disabled = state.spinning || state.pendingRemovals.size > 0;
+  prizeList.querySelectorAll('input, .delete-button').forEach((el) => {
+    el.disabled = state.spinning;
+    if (el.classList.contains('delete-button')) el.disabled = state.spinning || count <= MIN_PRIZES || state.pendingRemovals.size > 0;
+  });
+  const hint = $('hint');
+  if (state.spinning) hint.textContent = '好运正在路上，请稍等片刻…';
+  else if (count >= MAX_PRIZES) hint.textContent = '已经有 12 个奖项啦，删除一个后再添加吧。';
+  else if (count <= MIN_PRIZES) hint.textContent = '至少保留 2 个奖项，才能愉快地转起来。';
+  else hint.textContent = '小提示：指针停留的扇区就是本次结果。';
+}
+
+function createPrizeItem(prize, index, animate = false) {
+  const li = document.createElement('li');
+  li.className = 'prize-item' + (animate ? ' is-entering' : '');
+  const number = document.createElement('span');
+  number.className = 'prize-index';
+  number.textContent = String(index + 1).padStart(2, '0');
+  const input = document.createElement('input');
+  input.className = 'prize-input';
+  input.type = 'text';
+  input.maxLength = 24;
+  input.value = prize;
+  input.placeholder = '给奖项起个名字';
+  input.setAttribute('aria-label', `奖项 ${index + 1}`);
+  input.addEventListener('input', () => {
+    state.prizes[index] = input.value;
+    clearTimeout(state.debounceTimer);
+    state.debounceTimer = setTimeout(() => drawWheel(), 200);
+  });
+  const remove = document.createElement('button');
+  remove.className = 'delete-button';
+  remove.type = 'button';
+  remove.textContent = '×';
+  remove.setAttribute('aria-label', `删除奖项 ${index + 1}`);
+  remove.addEventListener('click', () => removePrize(index, li));
+  li.append(number, input, remove);
+  li.addEventListener('animationend', () => li.classList.remove('is-entering'), { once: true });
+  return li;
+}
+
+function renderPrizeList() {
+  prizeList.replaceChildren(...state.prizes.map((prize, index) => createPrizeItem(prize, index)));
+  updateControls();
+}
+
+function removePrize(index, li) {
+  if (state.spinning || state.prizes.length <= MIN_PRIZES || state.pendingRemovals.has(index)) return;
+  state.pendingRemovals.add(index);
+  li.classList.add('is-leaving');
+  updateControls();
+  const finish = () => {
+    if (!li.isConnected) return;
+    state.prizes.splice(index, 1);
+    state.pendingRemovals.delete(index);
+    renderPrizeList();
+    drawWheel();
+  };
+  li.addEventListener('animationend', finish, { once: true });
+  setTimeout(finish, 320);
+}
+
+function addPrize() {
+  if (state.spinning || state.prizes.length >= MAX_PRIZES || state.pendingRemovals.size) return;
+  const index = state.prizes.length;
+  state.prizes.push(`新奖项 ${index + 1}`);
+  const item = createPrizeItem(state.prizes[index], index, true);
+  prizeList.appendChild(item);
+  drawWheel();
+  updateControls();
+  item.querySelector('input').focus({ preventScroll: true });
+  item.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function resetPrizes() {
+  if (state.spinning) return;
+  state.prizes = [...DEFAULT_PRIZES];
+  renderPrizeList();
+  drawWheel();
+  showToast('已恢复 6 个默认奖项');
+}
+
+function showToast(message) {
+  const toast = $('toast');
+  toast.textContent = message;
+  toast.classList.add('is-visible');
+  clearTimeout(state.toastTimer);
+  state.toastTimer = setTimeout(() => toast.classList.remove('is-visible'), 2400);
+}
+
+/* ==================== 4. 旋转动画与严格角度反算 ==================== */
+const easeOutQuart = (t) => 1 - Math.pow(1 - t, 4);
+const normalizeDegrees = (deg) => ((deg % 360) + 360) % 360;
+
+// CSS transform 的正角度为顺时针，与 canvas 增加角度的方向一致。
+// 指针固定在 -90°。第 i 扇区中心 = -90° + (i + .5) * step + rotation。
+// 因此目标 rotation = -(i + .5) * step + 扇区内随机偏移。
+function planResult() {
+  const count = state.prizes.length;
+  const step = 360 / count;
+  const index = Math.floor(Math.random() * count);
+  // 与两侧扇区边界各保持至少 8% 步长，确保落点严格位于目标扇区内部
+  const jitter = (.08 + Math.random() * .32) * step * (Math.random() < .5 ? -1 : 1);
+  const targetMod = normalizeDegrees(-(index + .5) * step + jitter);
+  const currentMod = normalizeDegrees(state.rotation);
+  let delta = normalizeDegrees(targetMod - currentMod);
+  delta += 360 * (4 + Math.floor(Math.random() * 3)); // 额外 4–6 圈
+  return { index, target: state.rotation + delta };
+}
+
+// 独立校验：从最终 CSS 旋转角反推指针命中的扇区，不依赖随机数记忆。
+function indexFromRotation(rotation) {
+  const count = state.prizes.length;
+  const step = 360 / count;
+  const pointerInCanvas = normalizeDegrees(-90 - normalizeDegrees(rotation));
+  // 先平移到第一扇区起点，再取整；否则 0–90° 会被误归入最后一个扇区
+  const angleFromFirstSector = normalizeDegrees(pointerInCanvas - START_ANGLE * 180 / Math.PI);
+  return Math.floor(angleFromFirstSector / step) % count;
+}
+
+function setSpinning(spinning) {
+  state.spinning = spinning;
+  startButton.disabled = spinning;
+  startButton.textContent = spinning ? '好运中' : '开始';
+  wheelDisc.style.transition = spinning ? 'none' : '';
+  updateControls();
+}
+
+function spin() {
+  if (state.spinning || state.pendingRemovals.size) return;
+  const plan = planResult();
+  setSpinning(true);
+  $('wheelStatus').textContent = '转盘转动中，看看好运去哪里…';
+  wheelStage.classList.remove('is-landing');
+  void wheelStage.offsetWidth;
+  wheelStage.classList.add('is-launching');
+  const duration = 4000 + Math.random() * 1000;
+  const from = state.rotation;
+  const startedAt = performance.now();
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const actualDuration = reducedMotion ? 80 : duration;
+
+  function frame(now) {
+    const progress = Math.min((now - startedAt) / actualDuration, 1);
+    const eased = easeOutQuart(progress);
+    state.rotation = from + (plan.target - from) * eased;
+    wheelDisc.style.transform = `rotate(${state.rotation}deg)`;
+    // 旋转过程中让扇区色彩轻微流动；结束后恢复准确配色
+    drawWheel(canvas.clientWidth, canvas.clientHeight, Math.sin(progress * Math.PI) * 14 * Math.sin(progress * TAU * 2));
+    if (progress < 1) {
+      requestAnimationFrame(frame);
+    } else {
+      state.rotation = plan.target;
+      wheelDisc.style.transform = `rotate(${state.rotation}deg)`;
+      drawWheel();
+      const verifiedIndex = indexFromRotation(state.rotation);
+      if (verifiedIndex !== plan.index) {
+        console.error('角度校验失败', { plan, verifiedIndex, rotation: state.rotation });
+      }
+      wheelStage.classList.remove('is-launching');
+      wheelStage.classList.add('is-landing');
+      setTimeout(() => wheelStage.classList.remove('is-landing'), 760);
+      setSpinning(false);
+      $('wheelStatus').textContent = `本次幸运奖项：${state.prizes[verifiedIndex] || '未命名奖项'}`;
+      showResult(state.prizes[verifiedIndex] || '未命名奖项');
+    }
+  }
+  requestAnimationFrame(frame);
+}
+
+/* ==================== 5. 结果弹窗与彩带粒子 ==================== */
+let lastFocusedElement = null;
+function showResult(prize) {
+  lastFocusedElement = document.activeElement;
+  $('resultPrize').textContent = prize;
+  $('resultBackdrop').classList.add('is-open');
+  document.body.style.overflow = 'hidden';
+  $('closeResult').focus({ preventScroll: true });
+  launchConfetti();
+}
+
+function closeResult() {
+  $('resultBackdrop').classList.remove('is-open');
+  document.body.style.overflow = '';
+  if (lastFocusedElement && document.contains(lastFocusedElement)) lastFocusedElement.focus({ preventScroll: true });
+}
+
+const confettiCanvas = $('confetti');
+const confettiCtx = confettiCanvas.getContext('2d');
+let particles = [];
+let confettiFrame = null;
+let confettiLastTime = 0;
+
+function resizeConfetti() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  confettiCanvas.width = Math.round(innerWidth * dpr);
+  confettiCanvas.height = Math.round(innerHeight * dpr);
+  confettiCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+function launchConfetti() {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  resizeConfetti();
+  const count = innerWidth < 600 ? 80 : 150;
+  particles = Array.from({ length: count }, () => ({
+    x: innerWidth / 2 + (Math.random() - .5) * innerWidth * .35,
+    y: innerHeight * .7,
+    vx: (Math.random() - .5) * 11,
+    vy: -7 - Math.random() * 11,
+    gravity: .16 + Math.random() * .08,
+    drag: .991,
+    size: 5 + Math.random() * 7,
+    color: COLORS[Math.floor(Math.random() * COLORS.length)],
+    rotation: Math.random() * TAU,
+    spin: (Math.random() - .5) * .25,
+    life: 1,
+    decay: .006 + Math.random() * .005,
+    shape: Math.random() > .25 ? 'rect' : 'circle'
+  }));
+  if (confettiFrame) cancelAnimationFrame(confettiFrame);
+  confettiLastTime = performance.now();
+  confettiFrame = requestAnimationFrame(animateConfetti);
+}
+
+function animateConfetti(now) {
+  const dt = Math.min((now - confettiLastTime) / 16.667, 2);
+  confettiLastTime = now;
+  confettiCtx.clearRect(0, 0, innerWidth, innerHeight);
+  particles.forEach((p) => {
+    p.vx *= Math.pow(p.drag, dt);
+    p.vy = p.vy * Math.pow(p.drag, dt) + p.gravity * dt;
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    p.rotation += p.spin * dt;
+    p.life -= p.decay * dt;
+    confettiCtx.save();
+    confettiCtx.globalAlpha = Math.max(0, p.life);
+    confettiCtx.translate(p.x, p.y);
+    confettiCtx.rotate(p.rotation);
+    confettiCtx.fillStyle = p.color;
+    if (p.shape === 'circle') {
+      confettiCtx.beginPath();
+      confettiCtx.arc(0, 0, p.size / 2, 0, TAU);
+      confettiCtx.fill();
+    } else {
+      confettiCtx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
+    }
+    confettiCtx.restore();
+  });
+  particles = particles.filter((p) => p.life > 0 && p.y < innerHeight + 40);
+  if (particles.length) confettiFrame = requestAnimationFrame(animateConfetti);
+  else {
+    confettiCtx.clearRect(0, 0, innerWidth, innerHeight);
+    confettiFrame = null;
+  }
+}
+
+/* ==================== 6. 事件绑定与初始化 ==================== */
+startButton.addEventListener('click', spin);
+$('addButton').addEventListener('click', addPrize);
+$('resetButton').addEventListener('click', resetPrizes);
+$('closeResult').addEventListener('click', closeResult);
+$('closeX').addEventListener('click', closeResult);
+$('resultBackdrop').addEventListener('click', (event) => {
+  if (event.target === $('resultBackdrop')) closeResult();
+});
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && $('resultBackdrop').classList.contains('is-open')) closeResult();
+  // 弹窗打开时简单焦点循环，保证键盘可访问性
+  if (event.key === 'Tab' && $('resultBackdrop').classList.contains('is-open')) {
+    const focusable = [$('closeX'), $('closeResult')];
+    const current = focusable.indexOf(document.activeElement);
+    event.preventDefault();
+    focusable[(current + (event.shiftKey ? -1 : 1) + focusable.length) % focusable.length].focus();
+  }
+});
+let resizeTimer;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    resizeCanvas();
+    resizeConfetti();
+  }, 120);
+});
+
+renderPrizeList();
+resizeCanvas();
+resizeConfetti();
+</script>
+</body>
+</html>
